@@ -13,6 +13,9 @@
 # limitations under the License.
 
 sources:
+  "20261209":
+    url: "https://github.com/bytedance/sonic-cpp/archive/50ec23cef41ee46bc170d7f373f7d86bab411c22.zip"
+    sha256: "507545523044b0d4a15bcec28cdd00cdb389b9dede45719ba64591d8059ae3c4"
   "20261113":
     url: "https://github.com/bytedance/sonic-cpp/archive/3ecbef21a42ebc67ef1bbf7ba72d76c44472eee1.zip"
     sha256: "df6feadc853693b3a0719b627cbf17ef846d8059f109c248ccbacee4c6320635"
