@@ -56,3 +56,7 @@ patches:
       patch_description: "Preserve the explicit architecture when constructing a NEON complex batch"
       patch_type: "backport"
       patch_source: "https://github.com/xtensor-stack/xsimd/commit/4b3f9ffa67d43ce2920c367d9fd31614ac8b90ba"
+    - patch_file: "patches/9.0.1-0002-clang-sve-overloads.patch"
+      patch_description: "Disambiguate Clang SVE intrinsics with explicit sizeless vector casts"
+      patch_type: "backport"
+      patch_source: "https://github.com/xtensor-stack/xsimd/commit/1e7c3b9e37a4bba260f232c6561fa062f3df5f16"

@@ -5,7 +5,7 @@ include(CheckCXXCompilerFlag)
 
 find_package(xsimd REQUIRED CONFIG)
 
-add_executable(${PROJECT_NAME} test_package.cpp)
+add_executable(${PROJECT_NAME} test_package.cpp test_sve.cpp)
 target_link_libraries(${PROJECT_NAME} PRIVATE xsimd)
 
 if (XSIMD_WITH_XTL)
