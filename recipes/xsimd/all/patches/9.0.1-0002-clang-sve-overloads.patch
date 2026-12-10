@@ -1,0 +1,233 @@
+--- a/include/xsimd/arch/xsimd_sve.hpp
++++ b/include/xsimd/arch/xsimd_sve.hpp
+@@ -72,2 +72,64 @@
+             using sve_enable_all_t = typename std::enable_if<std::is_arithmetic<T>::value, int>::type;
++
++            // Cast fixed-size SVE vectors to their sizeless type before calling
++            // overloaded intrinsics, which also accept multi-vector tuples.
++            template <size_t N, bool Signed, bool FP>
++            struct sve_type;
++            template <>
++            struct sve_type<1, true, false>
++            {
++                using sizeless = svint8_t;
++            };
++            template <>
++            struct sve_type<1, false, false>
++            {
++                using sizeless = svuint8_t;
++            };
++            template <>
++            struct sve_type<2, true, false>
++            {
++                using sizeless = svint16_t;
++            };
++            template <>
++            struct sve_type<2, false, false>
++            {
++                using sizeless = svuint16_t;
++            };
++            template <>
++            struct sve_type<4, true, false>
++            {
++                using sizeless = svint32_t;
++            };
++            template <>
++            struct sve_type<4, false, false>
++            {
++                using sizeless = svuint32_t;
++            };
++            template <>
++            struct sve_type<8, true, false>
++            {
++                using sizeless = svint64_t;
++            };
++            template <>
++            struct sve_type<8, false, false>
++            {
++                using sizeless = svuint64_t;
++            };
++            template <>
++            struct sve_type<4, true, true>
++            {
++                using sizeless = svfloat32_t;
++            };
++            template <>
++            struct sve_type<8, true, true>
++            {
++                using sizeless = svfloat64_t;
++            };
++
++            template <class T>
++            using sve_type_for = sve_type<sizeof(T), std::is_signed<T>::value, std::is_floating_point<T>::value>;
++
++            template <class T>
++            using sve_sizeless_t = typename sve_type_for<T>::sizeless;
++
+         } // namespace detail
+@@ -290,3 +352,3 @@
+         {
+-            return svreinterpret_u8(svneg_x(detail::sve_ptrue<T>(), svreinterpret_s8(arg)));
++            return svreinterpret_u8(svneg_x(detail::sve_ptrue<T>(), svreinterpret_s8(static_cast<detail::sve_sizeless_t<T>>(arg))));
+         }
+@@ -296,3 +358,3 @@
+         {
+-            return svreinterpret_u16(svneg_x(detail::sve_ptrue<T>(), svreinterpret_s16(arg)));
++            return svreinterpret_u16(svneg_x(detail::sve_ptrue<T>(), svreinterpret_s16(static_cast<detail::sve_sizeless_t<T>>(arg))));
+         }
+@@ -302,3 +364,3 @@
+         {
+-            return svreinterpret_u32(svneg_x(detail::sve_ptrue<T>(), svreinterpret_s32(arg)));
++            return svreinterpret_u32(svneg_x(detail::sve_ptrue<T>(), svreinterpret_s32(static_cast<detail::sve_sizeless_t<T>>(arg))));
+         }
+@@ -308,3 +370,3 @@
+         {
+-            return svreinterpret_u64(svneg_x(detail::sve_ptrue<T>(), svreinterpret_s64(arg)));
++            return svreinterpret_u64(svneg_x(detail::sve_ptrue<T>(), svreinterpret_s64(static_cast<detail::sve_sizeless_t<T>>(arg))));
+         }
+@@ -344,4 +406,4 @@
+         {
+-            const auto lhs_bits = svreinterpret_u32(lhs);
+-            const auto rhs_bits = svreinterpret_u32(rhs);
++            const auto lhs_bits = svreinterpret_u32(static_cast<detail::sve_sizeless_t<float>>(lhs));
++            const auto rhs_bits = svreinterpret_u32(static_cast<detail::sve_sizeless_t<float>>(rhs));
+             const auto result_bits = svand_x(detail::sve_ptrue<float>(), lhs_bits, rhs_bits);
+@@ -353,4 +415,4 @@
+         {
+-            const auto lhs_bits = svreinterpret_u64(lhs);
+-            const auto rhs_bits = svreinterpret_u64(rhs);
++            const auto lhs_bits = svreinterpret_u64(static_cast<detail::sve_sizeless_t<double>>(lhs));
++            const auto rhs_bits = svreinterpret_u64(static_cast<detail::sve_sizeless_t<double>>(rhs));
+             const auto result_bits = svand_x(detail::sve_ptrue<double>(), lhs_bits, rhs_bits);
+@@ -375,4 +437,4 @@
+         {
+-            const auto lhs_bits = svreinterpret_u32(lhs);
+-            const auto rhs_bits = svreinterpret_u32(rhs);
++            const auto lhs_bits = svreinterpret_u32(static_cast<detail::sve_sizeless_t<float>>(lhs));
++            const auto rhs_bits = svreinterpret_u32(static_cast<detail::sve_sizeless_t<float>>(rhs));
+             const auto result_bits = svbic_x(detail::sve_ptrue<float>(), lhs_bits, rhs_bits);
+@@ -384,4 +446,4 @@
+         {
+-            const auto lhs_bits = svreinterpret_u64(lhs);
+-            const auto rhs_bits = svreinterpret_u64(rhs);
++            const auto lhs_bits = svreinterpret_u64(static_cast<detail::sve_sizeless_t<double>>(lhs));
++            const auto rhs_bits = svreinterpret_u64(static_cast<detail::sve_sizeless_t<double>>(rhs));
+             const auto result_bits = svbic_x(detail::sve_ptrue<double>(), lhs_bits, rhs_bits);
+@@ -406,4 +468,4 @@
+         {
+-            const auto lhs_bits = svreinterpret_u32(lhs);
+-            const auto rhs_bits = svreinterpret_u32(rhs);
++            const auto lhs_bits = svreinterpret_u32(static_cast<detail::sve_sizeless_t<float>>(lhs));
++            const auto rhs_bits = svreinterpret_u32(static_cast<detail::sve_sizeless_t<float>>(rhs));
+             const auto result_bits = svorr_x(detail::sve_ptrue<float>(), lhs_bits, rhs_bits);
+@@ -415,4 +477,4 @@
+         {
+-            const auto lhs_bits = svreinterpret_u64(lhs);
+-            const auto rhs_bits = svreinterpret_u64(rhs);
++            const auto lhs_bits = svreinterpret_u64(static_cast<detail::sve_sizeless_t<double>>(lhs));
++            const auto rhs_bits = svreinterpret_u64(static_cast<detail::sve_sizeless_t<double>>(rhs));
+             const auto result_bits = svorr_x(detail::sve_ptrue<double>(), lhs_bits, rhs_bits);
+@@ -437,4 +499,4 @@
+         {
+-            const auto lhs_bits = svreinterpret_u32(lhs);
+-            const auto rhs_bits = svreinterpret_u32(rhs);
++            const auto lhs_bits = svreinterpret_u32(static_cast<detail::sve_sizeless_t<float>>(lhs));
++            const auto rhs_bits = svreinterpret_u32(static_cast<detail::sve_sizeless_t<float>>(rhs));
+             const auto result_bits = sveor_x(detail::sve_ptrue<float>(), lhs_bits, rhs_bits);
+@@ -446,4 +508,4 @@
+         {
+-            const auto lhs_bits = svreinterpret_u64(lhs);
+-            const auto rhs_bits = svreinterpret_u64(rhs);
++            const auto lhs_bits = svreinterpret_u64(static_cast<detail::sve_sizeless_t<double>>(lhs));
++            const auto rhs_bits = svreinterpret_u64(static_cast<detail::sve_sizeless_t<double>>(rhs));
+             const auto result_bits = sveor_x(detail::sve_ptrue<double>(), lhs_bits, rhs_bits);
+@@ -468,3 +530,3 @@
+         {
+-            const auto arg_bits = svreinterpret_u32(arg);
++            const auto arg_bits = svreinterpret_u32(static_cast<detail::sve_sizeless_t<float>>(arg));
+             const auto result_bits = svnot_x(detail::sve_ptrue<float>(), arg_bits);
+@@ -476,3 +538,3 @@
+         {
+-            const auto arg_bits = svreinterpret_u64(arg);
++            const auto arg_bits = svreinterpret_u64(static_cast<detail::sve_sizeless_t<double>>(arg));
+             const auto result_bits = svnot_x(detail::sve_ptrue<double>(), arg_bits);
+@@ -496,3 +558,3 @@
+             {
+-                return svreinterpret_u8(arg);
++                return svreinterpret_u8(static_cast<sve_sizeless_t<T>>(arg));
+             }
+@@ -502,3 +564,3 @@
+             {
+-                return svreinterpret_u16(arg);
++                return svreinterpret_u16(static_cast<sve_sizeless_t<T>>(arg));
+             }
+@@ -508,3 +570,3 @@
+             {
+-                return svreinterpret_u32(arg);
++                return svreinterpret_u32(static_cast<sve_sizeless_t<T>>(arg));
+             }
+@@ -514,3 +576,3 @@
+             {
+-                return svreinterpret_u64(arg);
++                return svreinterpret_u64(static_cast<sve_sizeless_t<T>>(arg));
+             }
+@@ -742,3 +804,3 @@
+         {
+-            return svsel(cond, a, b);
++            return svsel(cond, static_cast<detail::sve_sizeless_t<T>>(a), static_cast<detail::sve_sizeless_t<T>>(b));
+         }
+@@ -971,3 +1033,3 @@
+             const auto index_predicate = svcmpeq(detail::sve_ptrue<T>(), iota, static_cast<as_unsigned_integer_t<T>>(I));
+-            return svsel(index_predicate, broadcast<A, T>(val, sve {}), arg);
++            return svsel(index_predicate, static_cast<detail::sve_sizeless_t<T>>(broadcast<A, T>(val, sve {})), static_cast<detail::sve_sizeless_t<T>>(arg));
+         }
+@@ -992,3 +1054,3 @@
+         {
+-            return svreinterpret_u8(arg);
++            return svreinterpret_u8(static_cast<detail::sve_sizeless_t<T>>(arg));
+         }
+@@ -998,3 +1060,3 @@
+         {
+-            return svreinterpret_s8(arg);
++            return svreinterpret_s8(static_cast<detail::sve_sizeless_t<T>>(arg));
+         }
+@@ -1004,3 +1066,3 @@
+         {
+-            return svreinterpret_u16(arg);
++            return svreinterpret_u16(static_cast<detail::sve_sizeless_t<T>>(arg));
+         }
+@@ -1010,3 +1072,3 @@
+         {
+-            return svreinterpret_s16(arg);
++            return svreinterpret_s16(static_cast<detail::sve_sizeless_t<T>>(arg));
+         }
+@@ -1016,3 +1078,3 @@
+         {
+-            return svreinterpret_u32(arg);
++            return svreinterpret_u32(static_cast<detail::sve_sizeless_t<T>>(arg));
+         }
+@@ -1022,3 +1084,3 @@
+         {
+-            return svreinterpret_s32(arg);
++            return svreinterpret_s32(static_cast<detail::sve_sizeless_t<T>>(arg));
+         }
+@@ -1028,3 +1090,3 @@
+         {
+-            return svreinterpret_u64(arg);
++            return svreinterpret_u64(static_cast<detail::sve_sizeless_t<T>>(arg));
+         }
+@@ -1034,3 +1096,3 @@
+         {
+-            return svreinterpret_s64(arg);
++            return svreinterpret_s64(static_cast<detail::sve_sizeless_t<T>>(arg));
+         }
+@@ -1040,3 +1102,3 @@
+         {
+-            return svreinterpret_f32(arg);
++            return svreinterpret_f32(static_cast<detail::sve_sizeless_t<T>>(arg));
+         }
+@@ -1046,3 +1108,3 @@
+         {
+-            return svreinterpret_f64(arg);
++            return svreinterpret_f64(static_cast<detail::sve_sizeless_t<T>>(arg));
+         }
