@@ -1,0 +1,19 @@
+--- a/extension/jemalloc/jemalloc/include/jemalloc/internal/jemalloc_internal_defs.h
++++ b/extension/jemalloc/jemalloc/include/jemalloc/internal/jemalloc_internal_defs.h
+@@ -38,11 +38,15 @@
+  */
+ #if defined(__aarch64__) || defined(__ARM_ARCH)
+ #define CPU_SPINWAIT __asm__ volatile("isb")
+-#else
++#elif !defined(__riscv) || defined(__riscv_zihintpause)
+ #define CPU_SPINWAIT __asm__ volatile("pause")
+ #endif
+ /* 1 if CPU_SPINWAIT is defined, 0 otherwise. */
++#ifdef CPU_SPINWAIT
+ #define HAVE_CPU_SPINWAIT 1
++#else
++#define HAVE_CPU_SPINWAIT 0
++#endif
+ 
+ /*
+  * Number of significant bits in virtual addresses.  This may be less than the

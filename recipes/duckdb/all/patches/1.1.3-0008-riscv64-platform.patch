@@ -1,0 +1,11 @@
+--- a/src/include/duckdb/common/platform.hpp
++++ b/src/include/duckdb/common/platform.hpp
+@@ -35,6 +35,8 @@
+ #endif
+ #if defined(__aarch64__) || defined(__ARM_ARCH_ISA_A64)
+ 	arch = "arm64";
++#elif defined(__riscv) && __riscv_xlen == 64
++	arch = "riscv64";
+ #endif
+ 
+ #if !defined(_GLIBCXX_USE_CXX11_ABI) || _GLIBCXX_USE_CXX11_ABI == 0
