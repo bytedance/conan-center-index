@@ -1,0 +1,91 @@
+--- a/src/mi/Gaddress_validator.c
++++ b/src/mi/Gaddress_validator.c
+@@ -35,10 +35,6 @@
+ 
+ #else /* !UNW_REMOTE_ONLY */
+ 
+-/* Each thread manages its own pipe so concurrent callers (including signal
+- * handlers) never race on closing or reopening another thread's fds. */
+-static thread_local int _mem_validate_pipe[2] = {-1, -1};
+-
+ #ifdef HAVE_PIPE2
+ static int
+ _do_pipe2 (int pipefd[2])
+@@ -71,18 +67,6 @@
+   return 0;
+ }
+ #endif
+-
+-
+-static int
+-_open_pipe (void)
+-{
+-  if (_mem_validate_pipe[0] != -1)
+-    close (_mem_validate_pipe[0]);
+-  if (_mem_validate_pipe[1] != -1)
+-    close (_mem_validate_pipe[1]);
+-
+-  return _do_pipe2 (_mem_validate_pipe);
+-}
+ 
+ 
+ /**
+@@ -99,44 +83,26 @@
+ static bool
+ _write_validate (unw_word_t addr)
+ {
+-  int ret = -1;
+-  ssize_t bytes = 0;
+-
+-  if (unlikely (_mem_validate_pipe[0] == -1))
+-    {
+-      if (_open_pipe () != 0)
+-        {
+-          return false;
+-        }
+-    }
+-
++  /* A cached page needs no probe. For a cache miss, keep the pipe local
++     so neither signal re-entry nor thread exit can orphan descriptors. */
++  int pipefd[2];
++  if (_do_pipe2 (pipefd) != 0)
++    return false;
++
++  ssize_t ret;
+   do
+     {
+-      char buf;
+-      bytes = read (_mem_validate_pipe[0], &buf, 1);
+-    }
+-  while ( errno == EINTR );
+-
+-  if (!(bytes > 0 || errno == EAGAIN || errno == EWOULDBLOCK))
+-    {
+-      // re-open closed pipe
+-      if (_open_pipe () != 0)
+-        {
+-          return false;
+-        }
+-    }
+-
+-  do
+-    {
+ #ifdef HAVE_SYS_SYSCALL_H
+-      /* use syscall insteadof write() so that ASAN does not complain */
+-      ret = syscall (SYS_write, _mem_validate_pipe[1], addr, 1);
++      /* Use the syscall directly to avoid ASAN inspecting the buffer. */
++      ret = syscall (SYS_write, pipefd[1], addr, 1);
+ #else
+-      ret = write (_mem_validate_pipe[1], (void *)addr, 1);
++      ret = write (pipefd[1], (void *)addr, 1);
+ #endif
+     }
+-  while ( errno == EINTR );
+-
++  while (ret < 0 && errno == EINTR);
++
++  close (pipefd[0]);
++  close (pipefd[1]);
+   return ret > 0;
+ }
+ 

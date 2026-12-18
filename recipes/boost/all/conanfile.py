@@ -1104,7 +1104,7 @@ class BoostConan(ConanFile):
             # When libbacktrace is shared, give extra help to the test-executable
             linker_var = "DYLD_LIBRARY_PATH" if self.settings.os == "Macos" else "LD_LIBRARY_PATH"
             libbacktrace_libdir = self.dependencies["libbacktrace"].cpp_info.aggregated_components().libdirs[0]
-            patched_run_rule = f"{linker_var}={libbacktrace_libdir} $(>) > $(<)"
+            patched_run_rule = f'{linker_var}="{libbacktrace_libdir}${{{linker_var}:+:${linker_var}}}" $(>) > $(<)'
             replace_in_file(self, stacktrace_jamfile, "$(>) > $(<)", patched_run_rule, strict=False)
             if self.dependencies["libbacktrace"].options.shared:
                 replace_in_file(self, stacktrace_jamfile, "<link>static", "<link>shared", strict=False)
