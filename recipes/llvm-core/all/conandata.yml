@@ -1,8 +1,8 @@
 sources:
-  "22.1.2":
+  "22.1.8":
     "project":
-      url: https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.2/llvm-project-22.1.2.src.tar.xz
-      sha256: 62f2f13ff25b1bb28ea507888e858212d19aafb65e8e72b4a65ee0629ec4ae0c
+      url: https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/llvm-project-22.1.8.src.tar.xz
+      sha256: 922f1817a0df7b1489272d18134ee0087a8b068828f87ac63b9861b1a9965888
   "19.1.7-bolt":
     "llvm":
       url: https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/llvm-19.1.7.src.tar.xz
@@ -24,7 +24,7 @@ sources:
     sha256: ce8508e318a01a63d4e8b3090ab2ded3c598a50258cc49e2625b9120d4c03ea5
 
 patches:
-  "22.1.2":
+  "22.1.8":
     - patch_file: patches/22x/0000-cmake-dependencies.patch
       patch_description: fix references to third party libs to match conan variables and targets
       patch_type: conan
