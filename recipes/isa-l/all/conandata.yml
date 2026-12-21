@@ -2,6 +2,9 @@ sources:
   "2.32.1":
     url: "https://github.com/intel/isa-l/archive/refs/tags/v2.32.1.zip"
     sha256: "4dd1b4cad227fd635179a8eca33da821be0e8a1aefcacd5bd1f20015484892e2"
+  "2.31.0":
+    url: "https://github.com/intel/isa-l/archive/refs/tags/v2.31.0.zip"
+    sha256: "1e9303b3ff80c7057a367abb02bc979c10a817ef430a4153be333178b52ed081"
   "2.30.0":
     url: "https://github.com/intel/isa-l/archive/refs/tags/v2.30.0.zip"
     sha256: "4f3dd47aaf488fc65f2c916abe480d4d55c6e1a08acedcc57ab7b5375bbd10b0"
@@ -14,5 +17,7 @@ patches:
     - patch_file: "patches/0004-add-gfni-configure-option-2.32.1.patch"
       patch_description: "Add configure switch to disable GFNI runtime dispatch"
       patch_type: "conan"
+  "2.31.0":
+    - patch_file: "patches/0005-fix-gf-mul-conflict-2.31.0.patch"
   "2.30.0":
     - patch_file: "patches/0001-fix-gf-mul-conflict.patch"
